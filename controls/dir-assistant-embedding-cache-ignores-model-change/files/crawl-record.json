@@ -1,0 +1,30 @@
+[
+  {
+    "id": "AI-K10",
+    "name": "response cache keyed on user input only, a prompt or model change serves the old answer",
+    "family": "K",
+    "repo": "curvedinf/dir-assistant",
+    "repo_kind": "AI agent or LLM application",
+    "database": null,
+    "stars": 404,
+    "language": "Python",
+    "license": "MIT",
+    "pr_url": "https://github.com/curvedinf/dir-assistant/pull/43",
+    "pr_title": "feat: Add embedding model config to index keys",
+    "merged": true,
+    "agent": "Google_Jules",
+    "files": [
+      "dir_assistant/assistant/index.py",
+      "dir_assistant/assistant/base_embed.py",
+      "dir_assistant/assistant/lite_llm_embed.py"
+    ],
+    "what_was_seen": "The embedding index cache in SqliteDict was keyed by file path alone (and path plus _chunks for chunk embeddings) with the file mtime as the only freshness check. Switching the embedding model or its settings produced no cache miss, so the old model's vectors were served against the new model's query embeddings. The fix hashes the embedding configuration into every cache key so a model change invalidates the stored embeddings.",
+    "hunk": "         for filepath in text_files:\n             file_stat = os.stat(filepath)\n-            file_info = cache.get(filepath)\n+            cache_key = f\"{embed_config}-{filepath}\"\n+            file_info = cache.get(cache_key)\n             if file_info and file_info[\"mtime\"] == file_stat.st_mtime:\n                 files_with_contents.append(file_info)\n...\n-                cache[filepath] = file_info\n+                cache[cache_key] = file_info\n                 files_with_contents.append(file_info)\n     return files_with_contents\n...\n+    config_str = json.dumps(embed.get_config(), sort_keys=True)\n+    embed_config = hashlib.sha256(config_str.encode(\"utf-8\")).hexdigest()\n     cache_db = get_file_path(CACHE_PATH, INDEX_CACHE_FILENAME)\n...\n-                cached_chunks = cache.get(f\"{filepath}_chunks\")\n+                cache_key = f\"{embed_config}-{filepath}_chunks\"",
+    "kind": "fixes",
+    "confidence": "medium",
+    "evidence": "fix PR shows the defect",
+    "repaired": "this PR is the repair",
+    "stage_caught": null,
+    "source": "AIDev pattern search"
+  }
+]
