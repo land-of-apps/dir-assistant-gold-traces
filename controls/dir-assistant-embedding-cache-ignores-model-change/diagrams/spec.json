@@ -1,0 +1,41 @@
+{
+ "summary": "dir-assistant lets you chat with a folder of files: it chunks and embeds them into a search index, and caches the embeddings by file path and modification time. PR 43 let users choose a different embedding model, but the cache key does not include the model, so after a model change it keeps serving vectors made by the old model and search quietly degrades. **Data correctness, caching, other I/O.** Control case (found from the upstream fix); captured, not reproduced.",
+ "flow": {
+  "title": "What goes wrong",
+  "steps": [
+   {
+    "title": "A user indexes a folder with model A",
+    "sub": "Embeddings cached per file: path + mtime"
+   },
+   {
+    "title": "They switch to embedding model B",
+    "sub": "The files have not changed"
+   },
+   {
+    "title": "The cache lookup checks only path and mtime",
+    "sub": "Hit: model A's vectors are returned",
+    "tone": "bad"
+   },
+   {
+    "title": "Queries embedded with B search A's vectors",
+    "sub": "Mismatched vectors, poor results",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the user sees",
+   "value": "Index ready",
+   "sub": "No error, fast start",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Stale vectors",
+   "sub": "Search uses the old model's embeddings",
+   "tone": "bad"
+  },
+  "caption": "From the code at BASE 764876ed09 (index.py get_files_with_contents / create_file_index) and the merge 7fe2d7fb54 (PR 43)."
+ },
+ "diagrams": [],
+ "noRecording": "This case was captured from the upstream fix and has not been reproduced or recorded with AppMap yet. The issue graph is drawn from the code at the commit before the fix."
+}

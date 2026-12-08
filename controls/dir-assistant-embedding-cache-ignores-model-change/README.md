@@ -1,6 +1,24 @@
 # dir-assistant: the embedding cache is keyed by file path and mtime, so a model change serves the old vectors
 
-    upstream       curvedinf/dir-assistant
+<!-- cover:start -->
+## At a glance
+
+dir-assistant lets you chat with a folder of files: it chunks and embeds them into a search index, and caches the embeddings by file path and modification time. PR 43 let users choose a different embedding model, but the cache key does not include the model, so after a model change it keeps serving vectors made by the old model and search quietly degrades. **Data correctness, caching, other I/O.** Control case (found from the upstream fix); captured, not reproduced.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## Recordings
+
+This case was captured from the upstream fix and has not been reproduced or recorded with AppMap yet. The issue graph is drawn from the code at the commit before the fix.
+
+## Where to look
+
+The defect and the fix are quoted from the code in the sections below; the fix itself is in [`files/fix.diff`](files/fix.diff).
+
+---
+<!-- cover:end -->
+
+upstream       curvedinf/dir-assistant
     what it is     Command-line chat with a directory. Files are chunked, embedded and put
                    in a FAISS index. Chunks and embeddings are cached in a SqliteDict so a
                    second run does not re-embed unchanged files
